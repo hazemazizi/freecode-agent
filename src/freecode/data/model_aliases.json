@@ -1,0 +1,7 @@
+{
+  "about": "Provider model id -> LMArena leaderboard name, for models whose names don't match automatically (see `freecode scout`). Your own aliases go in ~/.freecode/model_aliases.json (same format) and win over these.",
+  "aliases": {
+    "mistralai/mistral-large-2-instruct": "mistral-large-2407",
+    "gemini-2.5-flash-lite": "gemini-2.5-flash-lite-preview-09-2025-no-thinking"
+  }
+}

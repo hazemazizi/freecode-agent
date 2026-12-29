@@ -1,0 +1,67 @@
+name: self-improve
+# FreeCode improves itself (plan 12, docs/self-improve.md): each run picks ONE small item - an open issue
+# labelled `self-improve`, a failure report (plan 13), or the next unchecked item in docs/ROADMAP.md's
+# "Self-improvement queue" - implements it on branch self-improve/<date>-<slug>, and opens a pull request only if
+# the guardrails pass (no changes to .github/ or evals/, max 300 lines), the unit tests pass and the eval score
+# (10-task subset, 2 runs each) did not drop. It NEVER merges: the maintainer reviews and merges by hand.
+# Manual only. For nightly runs, add a schedule trigger (docs/HOW-TO-SELF-IMPROVE.md).
+# Needs provider keys as repository secrets. Optional secret SELF_IMPROVE_TOKEN (fine-grained token with contents
+# + pull requests write): pull requests opened with it run the normal CI; with the default token they don't.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "do everything except push, open the pull request and comment"
+        type: boolean
+        default: false
+      issue:
+        description: "work on this issue number (empty = pick automatically)"
+        required: false
+        default: ""
+# issues: read the queue and log failed attempts on the issue. Nothing here can merge or change workflows.
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency:
+  group: self-improve
+  cancel-in-progress: false
+jobs:
+  improve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.SELF_IMPROVE_TOKEN || github.token }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Settings for CI
+        run: |
+          # a fresh FreeCode home: no scout, no web tools, no start-up health check, no update check
+          echo "FREECODE_HOME=$RUNNER_TEMP/freecode-home" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/freecode-home"
+          echo '{"scout": false, "web_tools": false, "health_check": false, "update_check": false}' \
+            > "$RUNNER_TEMP/freecode-home/config.json"
+      - name: Improve (opens a pull request, never merges)
+        env:
+          GH_TOKEN: ${{ secrets.SELF_IMPROVE_TOKEN || github.token }}
+          PYTHONPATH: src
+          DRY_RUN: ${{ inputs.dry_run }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          args=(run --summary "$GITHUB_STEP_SUMMARY")
+          [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          [[ "$ISSUE" =~ ^[0-9]+$ ]] && args+=(--issue "$ISSUE")
+          python -m freecode.selfimprove "${args[@]}"

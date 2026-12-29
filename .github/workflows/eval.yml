@@ -1,0 +1,60 @@
+name: eval
+# FreeCode's own exam (evals/README.md). Manual only: every run spends free-tier quota.
+# Add provider keys as repository secrets (Settings -> Secrets and variables -> Actions).
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "model, e.g. nvidia:moonshotai/kimi-k3 (empty = automatic choice)"
+        required: false
+        default: ""
+      task:
+        description: "only this task (empty = all)"
+        required: false
+        default: ""
+      repeat:
+        description: "runs per task"
+        required: false
+        default: "1"
+      label:
+        description: "name for the results file (empty = the model)"
+        required: false
+        default: ""
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PYTHONUTF8: "1"
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+      EVAL_MODEL: ${{ inputs.model }}
+      EVAL_TASK: ${{ inputs.task }}
+      EVAL_REPEAT: ${{ inputs.repeat }}
+      EVAL_LABEL: ${{ inputs.label }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run the eval suite
+        run: |
+          args=(--repeat "$EVAL_REPEAT")
+          [ -n "$EVAL_MODEL" ] && args+=(--model "$EVAL_MODEL")
+          [ -n "$EVAL_TASK" ] && args+=(--task "$EVAL_TASK")
+          [ -n "$EVAL_LABEL" ] && args+=(--label "$EVAL_LABEL")
+          python evals/run.py "${args[@]}" | tee eval-summary.txt
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat eval-summary.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: evals/results/*.json

@@ -1,0 +1,4 @@
+{
+  "description": "temperature 0.2: more predictable tool calls",
+  "settings": {"temperature": 0.2}
+}

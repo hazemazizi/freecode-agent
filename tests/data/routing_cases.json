@@ -1,0 +1,822 @@
+{
+ "about": "Labelled prompts for the task classifier (taskclass.py), English and French. task = the right answer; also = another answer that is acceptable for a mixed request (counts as correct). The classifier was tuned on these, so they guard against regressions; they do not measure accuracy on new prompts (that was about 77% when last measured on 30 unseen prompts, 2026-10-13). Run: python tests/test_routing_bench.py -v",
+ "cases": [
+  {
+   "prompt": "fix the bug in the navbar",
+   "task": "coding",
+   "also": "webdev"
+  },
+  {
+   "prompt": "the app crashes with TypeError: undefined is not a function",
+   "task": "coding"
+  },
+  {
+   "prompt": "refactor utils.py and add unit tests",
+   "task": "coding"
+  },
+  {
+   "prompt": "write a python script that renames my photos by the date they were taken",
+   "task": "coding"
+  },
+  {
+   "prompt": "make a snake game in python",
+   "task": "coding"
+  },
+  {
+   "prompt": "add a --verbose flag to the cli",
+   "task": "coding"
+  },
+  {
+   "prompt": "why does my docker build fail with exit code 137",
+   "task": "coding"
+  },
+  {
+   "prompt": "my pytest suite is slow, speed it up",
+   "task": "coding"
+  },
+  {
+   "prompt": "implement a rate limiter for the api endpoints",
+   "task": "coding"
+  },
+  {
+   "prompt": "set up a github actions workflow that runs the tests",
+   "task": "coding"
+  },
+  {
+   "prompt": "upgrade the dependencies and fix whatever breaks",
+   "task": "coding"
+  },
+  {
+   "prompt": "add authentication with jwt to the express server",
+   "task": "coding"
+  },
+  {
+   "prompt": "write a sql query that finds duplicate customers",
+   "task": "coding",
+   "also": "data"
+  },
+  {
+   "prompt": "convert this callback code to async/await",
+   "task": "coding"
+  },
+  {
+   "prompt": "the login doesn't work after the last commit",
+   "task": "coding"
+  },
+  {
+   "prompt": "make a discord bot that posts the weather every morning",
+   "task": "coding"
+  },
+  {
+   "prompt": "write a bash script to back up my home folder",
+   "task": "coding"
+  },
+  {
+   "prompt": "add type hints to models.py",
+   "task": "coding"
+  },
+  {
+   "prompt": "port this module from javascript to typescript",
+   "task": "coding"
+  },
+  {
+   "prompt": "it throws KeyError: 'user_id' when I submit the form",
+   "task": "coding"
+  },
+  {
+   "prompt": "create a REST api with fastapi for a todo list",
+   "task": "coding"
+  },
+  {
+   "prompt": "optimize the database queries, the page takes 5 seconds to load",
+   "task": "coding"
+  },
+  {
+   "prompt": "write a rust program that counts words in a file",
+   "task": "coding"
+  },
+  {
+   "prompt": "clean up the git history mess on this branch",
+   "task": "coding"
+  },
+  {
+   "prompt": "add logging to the worker so I can see what fails",
+   "task": "coding"
+  },
+  {
+   "prompt": "make the tests pass",
+   "task": "coding"
+  },
+  {
+   "prompt": "corrige le bug dans la fonction de connexion",
+   "task": "coding"
+  },
+  {
+   "prompt": "ajoute des tests unitaires pour le module de paiement",
+   "task": "coding"
+  },
+  {
+   "prompt": "crée un script python qui télécharge les images d'une page",
+   "task": "coding"
+  },
+  {
+   "prompt": "l'application plante au démarrage",
+   "task": "coding"
+  },
+  {
+   "prompt": "build a landing page for my bakery with react and tailwind",
+   "task": "webdev"
+  },
+  {
+   "prompt": "make the dashboard look nicer",
+   "task": "webdev"
+  },
+  {
+   "prompt": "add dark mode to the settings page",
+   "task": "webdev"
+  },
+  {
+   "prompt": "create a snake game in the browser",
+   "task": "webdev"
+  },
+  {
+   "prompt": "make me a snake game in the browser with a high-score table and neon style",
+   "task": "webdev"
+  },
+  {
+   "prompt": "build a todo app with React + Vite, saved in localStorage",
+   "task": "webdev"
+  },
+  {
+   "prompt": "the sidebar overlaps the content on mobile",
+   "task": "webdev"
+  },
+  {
+   "prompt": "center this div",
+   "task": "webdev"
+  },
+  {
+   "prompt": "make a portfolio website with a projects section and a contact form",
+   "task": "webdev"
+  },
+  {
+   "prompt": "add a loading spinner when the form is submitted",
+   "task": "webdev"
+  },
+  {
+   "prompt": "the buttons look ugly, make them modern with hover effects",
+   "task": "webdev"
+  },
+  {
+   "prompt": "create a chrome extension that blocks youtube shorts",
+   "task": "webdev",
+   "also": "coding"
+  },
+  {
+   "prompt": "convert this figma mockup into html and css",
+   "task": "webdev"
+  },
+  {
+   "prompt": "add a responsive navbar with a hamburger menu",
+   "task": "webdev"
+  },
+  {
+   "prompt": "make the pricing table look like stripe's",
+   "task": "webdev"
+  },
+  {
+   "prompt": "build a vue component for an image carousel",
+   "task": "webdev"
+  },
+  {
+   "prompt": "the page flickers when I scroll",
+   "task": "webdev"
+  },
+  {
+   "prompt": "add animations to the hero section",
+   "task": "webdev"
+  },
+  {
+   "prompt": "make a calculator web app",
+   "task": "webdev"
+  },
+  {
+   "prompt": "fais un site web pour mon restaurant avec un menu et des photos",
+   "task": "webdev"
+  },
+  {
+   "prompt": "le menu ne s'affiche pas bien sur téléphone",
+   "task": "webdev"
+  },
+  {
+   "prompt": "write a README for this project",
+   "task": "writing"
+  },
+  {
+   "prompt": "draft a cover letter for a junior developer job",
+   "task": "writing"
+  },
+  {
+   "prompt": "write documentation for the API endpoints in docs/api.md",
+   "task": "writing"
+  },
+  {
+   "prompt": "summarize this article for me",
+   "task": "writing"
+  },
+  {
+   "prompt": "translate the README into French",
+   "task": "writing"
+  },
+  {
+   "prompt": "rédige un rapport de stage sur mon projet",
+   "task": "writing"
+  },
+  {
+   "prompt": "write a blog post about what we shipped this month",
+   "task": "writing"
+  },
+  {
+   "prompt": "proofread my essay and fix the grammar",
+   "task": "writing"
+  },
+  {
+   "prompt": "write release notes for version 2.1",
+   "task": "writing"
+  },
+  {
+   "prompt": "write a short bio for my linkedin profile",
+   "task": "writing"
+  },
+  {
+   "prompt": "rewrite this email so it sounds more polite",
+   "task": "writing"
+  },
+  {
+   "prompt": "make my CV look more professional",
+   "task": "writing"
+  },
+  {
+   "prompt": "write a user guide for the admin panel",
+   "task": "writing"
+  },
+  {
+   "prompt": "explain in the changelog what changed in this release",
+   "task": "writing"
+  },
+  {
+   "prompt": "write a poem about debugging at 3am",
+   "task": "writing"
+  },
+  {
+   "prompt": "turn these meeting notes into minutes",
+   "task": "writing"
+  },
+  {
+   "prompt": "write a project proposal for a mobile app for farmers",
+   "task": "writing"
+  },
+  {
+   "prompt": "écris une lettre de motivation pour un stage en informatique",
+   "task": "writing"
+  },
+  {
+   "prompt": "traduis ce texte en anglais",
+   "task": "writing"
+  },
+  {
+   "prompt": "add docstrings to every public function",
+   "task": "writing",
+   "also": "coding"
+  },
+  {
+   "prompt": "solve this equation 2x+3=7",
+   "task": "math"
+  },
+  {
+   "prompt": "prove that the sum of two even numbers is even",
+   "task": "math"
+  },
+  {
+   "prompt": "what is the derivative of x^2 * sin(x)",
+   "task": "math"
+  },
+  {
+   "prompt": "calculate the probability of getting two sixes with three dice",
+   "task": "math"
+  },
+  {
+   "prompt": "what's the big-o complexity of this algorithm",
+   "task": "math",
+   "also": "coding"
+  },
+  {
+   "prompt": "how many ways can 5 people sit around a round table",
+   "task": "math"
+  },
+  {
+   "prompt": "integrate 1/(1+x^2) from 0 to 1",
+   "task": "math"
+  },
+  {
+   "prompt": "find the eigenvalues of [[2,1],[1,2]]",
+   "task": "math"
+  },
+  {
+   "prompt": "a train leaves at 3pm going 80 km/h, when does it arrive 200 km away",
+   "task": "math"
+  },
+  {
+   "prompt": "explain bayes theorem with an example",
+   "task": "math",
+   "also": "general"
+  },
+  {
+   "prompt": "résous cette équation du second degré: x² - 5x + 6 = 0",
+   "task": "math"
+  },
+  {
+   "prompt": "is 2^31 - 1 a prime number",
+   "task": "math"
+  },
+  {
+   "prompt": "analyze sales.csv and make a chart of monthly revenue",
+   "task": "data"
+  },
+  {
+   "prompt": "load the excel file and find the top 10 customers",
+   "task": "data"
+  },
+  {
+   "prompt": "clean this dataset: remove duplicates and fill missing values",
+   "task": "data"
+  },
+  {
+   "prompt": "plot the temperature data from the json file",
+   "task": "data"
+  },
+  {
+   "prompt": "which products sell best in summer according to orders.csv",
+   "task": "data"
+  },
+  {
+   "prompt": "make a pivot table of expenses by category",
+   "task": "data"
+  },
+  {
+   "prompt": "visualize the survey results in a jupyter notebook",
+   "task": "data"
+  },
+  {
+   "prompt": "compute the average response time per day from the logs",
+   "task": "data"
+  },
+  {
+   "prompt": "make the numbers add up in my budget spreadsheet",
+   "task": "data"
+  },
+  {
+   "prompt": "find outliers in sensor_readings.csv",
+   "task": "data"
+  },
+  {
+   "prompt": "build a dashboard of our kpis from the sales data",
+   "task": "data",
+   "also": "webdev"
+  },
+  {
+   "prompt": "analyse les ventes du fichier ventes.xlsx et fais un graphique",
+   "task": "data"
+  },
+  {
+   "prompt": "what is the difference between tcp and udp?",
+   "task": "general"
+  },
+  {
+   "prompt": "explain what a closure is in javascript",
+   "task": "general",
+   "also": "coding"
+  },
+  {
+   "prompt": "should I use postgres or mongodb for a blog?",
+   "task": "general"
+  },
+  {
+   "prompt": "how does https work?",
+   "task": "general"
+  },
+  {
+   "prompt": "what are the pros and cons of microservices",
+   "task": "general"
+  },
+  {
+   "prompt": "explain this project to me",
+   "task": "general"
+  },
+  {
+   "prompt": "what does this function do?",
+   "task": "general",
+   "also": "coding"
+  },
+  {
+   "prompt": "which laptop is better for programming, a macbook or a thinkpad?",
+   "task": "general"
+  },
+  {
+   "prompt": "tell me about the history of the internet",
+   "task": "general"
+  },
+  {
+   "prompt": "what's the best way to learn rust?",
+   "task": "general"
+  },
+  {
+   "prompt": "pourquoi le ciel est bleu ?",
+   "task": "general"
+  },
+  {
+   "prompt": "c'est quoi la différence entre git merge et git rebase ?",
+   "task": "general",
+   "also": "coding"
+  },
+  {
+   "prompt": "write a README and fix the failing build",
+   "task": "coding",
+   "also": "writing"
+  },
+  {
+   "prompt": "create a landing page and write the marketing copy for it",
+   "task": "webdev",
+   "also": "writing"
+  },
+  {
+   "prompt": "analyze the csv and write a short report of the findings",
+   "task": "data",
+   "also": "writing"
+  },
+  {
+   "prompt": "fix the chart on the dashboard page, the bars are cut off",
+   "task": "webdev",
+   "also": "data"
+  },
+  {
+   "prompt": "add a contact form to the website and send the emails with python",
+   "task": "webdev",
+   "also": "coding"
+  },
+  {
+   "prompt": "write unit tests for the pricing math",
+   "task": "coding",
+   "also": "math"
+  },
+  {
+   "prompt": "document the database schema in a markdown file",
+   "task": "writing",
+   "also": "coding"
+  },
+  {
+   "prompt": "go through the code and tell me what could be improved",
+   "task": "coding",
+   "also": "general"
+  },
+  {
+   "prompt": "make it faster",
+   "task": "coding"
+  },
+  {
+   "prompt": "do the same for the other pages",
+   "task": "coding",
+   "also": "webdev"
+  },
+  {
+   "prompt": "hello",
+   "task": "general",
+   "also": "coding"
+  },
+  {
+   "prompt": "set up the project",
+   "task": "coding"
+  },
+  {
+   "prompt": "make an app that tracks my workouts",
+   "task": "coding",
+   "also": "webdev"
+  },
+  {
+   "prompt": "I want something to organise my recipes",
+   "task": "coding",
+   "also": "webdev"
+  },
+  {
+   "prompt": "my numbers don't match the bank statement, find the mistake in budget.xlsx",
+   "task": "data"
+  },
+  {
+   "prompt": "the email template looks broken in outlook",
+   "task": "webdev"
+  },
+  {
+   "prompt": "write a function that checks if a string is a palindrome",
+   "task": "coding"
+  },
+  {
+   "prompt": "translate the app's ui strings into spanish",
+   "task": "writing",
+   "also": "webdev"
+  },
+  {
+   "prompt": "the signup endpoint returns 500 when the email is already taken",
+   "task": "coding"
+  },
+  {
+   "prompt": "add pagination to the /users route",
+   "task": "coding"
+  },
+  {
+   "prompt": "write a go program that pings a list of servers",
+   "task": "coding"
+  },
+  {
+   "prompt": "my react app shows a blank white screen after deploy",
+   "task": "webdev",
+   "also": "coding"
+  },
+  {
+   "prompt": "migrate the project from flask to fastapi",
+   "task": "coding"
+  },
+  {
+   "prompt": "the cron job runs twice every night, why",
+   "task": "coding"
+  },
+  {
+   "prompt": "create a command that exports all notes to pdf",
+   "task": "coding"
+  },
+  {
+   "prompt": "add retries when the payment provider times out",
+   "task": "coding"
+  },
+  {
+   "prompt": "parse the config file and validate it",
+   "task": "coding"
+  },
+  {
+   "prompt": "fais une fonction qui trie la liste des utilisateurs par âge",
+   "task": "coding"
+  },
+  {
+   "prompt": "make the login page prettier",
+   "task": "webdev"
+  },
+  {
+   "prompt": "the footer is not at the bottom of the page",
+   "task": "webdev"
+  },
+  {
+   "prompt": "add a theme switcher with three colour palettes",
+   "task": "webdev"
+  },
+  {
+   "prompt": "build a weather app in the browser using an open api",
+   "task": "webdev"
+  },
+  {
+   "prompt": "the images are stretched on small screens",
+   "task": "webdev"
+  },
+  {
+   "prompt": "make a memory card game for kids with big colorful cards",
+   "task": "webdev",
+   "also": "coding"
+  },
+  {
+   "prompt": "add a search bar that filters the product list as you type",
+   "task": "webdev"
+  },
+  {
+   "prompt": "la page d'accueil est trop lente et moche",
+   "task": "webdev"
+  },
+  {
+   "prompt": "write an announcement for the new version on our discord",
+   "task": "writing"
+  },
+  {
+   "prompt": "improve the wording of the error messages shown to users",
+   "task": "writing",
+   "also": "coding"
+  },
+  {
+   "prompt": "write a contributing guide for new developers",
+   "task": "writing"
+  },
+  {
+   "prompt": "summarise the last 10 commits for my manager",
+   "task": "writing"
+  },
+  {
+   "prompt": "create a FAQ section for the docs",
+   "task": "writing",
+   "also": "webdev"
+  },
+  {
+   "prompt": "écris la documentation d'installation",
+   "task": "writing"
+  },
+  {
+   "prompt": "what is 17% of 2350",
+   "task": "math"
+  },
+  {
+   "prompt": "show that the square root of 2 is irrational",
+   "task": "math"
+  },
+  {
+   "prompt": "how long does it take to double money at 5% interest",
+   "task": "math"
+  },
+  {
+   "prompt": "find x if 3x - 7 = 2x + 5",
+   "task": "math"
+  },
+  {
+   "prompt": "count the rows per country in customers.csv and graph them",
+   "task": "data"
+  },
+  {
+   "prompt": "merge the two spreadsheets on the email column",
+   "task": "data"
+  },
+  {
+   "prompt": "what was our busiest month last year according to the orders table",
+   "task": "data"
+  },
+  {
+   "prompt": "draw a histogram of the ages in people.json",
+   "task": "data"
+  },
+  {
+   "prompt": "explain how dns works",
+   "task": "general"
+  },
+  {
+   "prompt": "what's the difference between a process and a thread?",
+   "task": "general",
+   "also": "coding"
+  },
+  {
+   "prompt": "is python or javascript better for a beginner?",
+   "task": "general"
+  },
+  {
+   "prompt": "how do I become a better programmer?",
+   "task": "general"
+  },
+  {
+   "prompt": "what does REST mean",
+   "task": "general"
+  },
+  {
+   "prompt": "write tests for the cart and fix any bugs they find",
+   "task": "coding"
+  },
+  {
+   "prompt": "redesign the settings screen and update the docs screenshots",
+   "task": "webdev",
+   "also": "writing"
+  },
+  {
+   "prompt": "read data.csv, compute monthly totals and put them in a web dashboard",
+   "task": "data",
+   "also": "webdev"
+  },
+  {
+   "prompt": "the upload fails for files bigger than 10 MB",
+   "task": "coding"
+  },
+  {
+   "prompt": "add a dark/light toggle to the top bar",
+   "task": "webdev"
+  },
+  {
+   "prompt": "create a CLI that converts markdown to html",
+   "task": "coding"
+  },
+  {
+   "prompt": "write an apology email to a customer whose order was late",
+   "task": "writing"
+  },
+  {
+   "prompt": "how much is 12 percent of 840",
+   "task": "math"
+  },
+  {
+   "prompt": "group the transactions by merchant and show the totals",
+   "task": "data"
+  },
+  {
+   "prompt": "what's the point of kubernetes?",
+   "task": "general"
+  },
+  {
+   "prompt": "the modal doesn't close when I click outside it",
+   "task": "webdev"
+  },
+  {
+   "prompt": "speed up the image resizing script",
+   "task": "coding"
+  },
+  {
+   "prompt": "write a tweet thread about our launch",
+   "task": "writing"
+  },
+  {
+   "prompt": "add a page that lists all orders with filters",
+   "task": "webdev",
+   "also": "coding"
+  },
+  {
+   "prompt": "compute the median salary per department from hr.csv",
+   "task": "data"
+  },
+  {
+   "prompt": "is it worth learning c++ in 2026?",
+   "task": "general"
+  },
+  {
+   "prompt": "the websocket connection drops every few minutes",
+   "task": "coding"
+  },
+  {
+   "prompt": "draft a privacy policy for my app",
+   "task": "writing"
+  },
+  {
+   "prompt": "integrate stripe checkout into the backend",
+   "task": "coding"
+  },
+  {
+   "prompt": "make the cards on the home page the same height",
+   "task": "webdev"
+  },
+  {
+   "prompt": "prove there are infinitely many primes",
+   "task": "math"
+  },
+  {
+   "prompt": "show me which users signed up but never logged in, from the database export",
+   "task": "data",
+   "also": "coding"
+  },
+  {
+   "prompt": "rename all variables to snake_case",
+   "task": "coding"
+  },
+  {
+   "prompt": "write the about page text for my photography site",
+   "task": "writing",
+   "also": "webdev"
+  },
+  {
+   "prompt": "why is my laptop fan always on?",
+   "task": "general"
+  },
+  {
+   "prompt": "add keyboard shortcuts to the editor",
+   "task": "coding",
+   "also": "webdev"
+  },
+  {
+   "prompt": "the font looks blurry on windows",
+   "task": "webdev"
+  },
+  {
+   "prompt": "estimate how many tokens a 300 page book has",
+   "task": "math",
+   "also": "general"
+  },
+  {
+   "prompt": "export the chart as a png and attach it to the weekly report",
+   "task": "data",
+   "also": "writing"
+  },
+  {
+   "prompt": "fais un petit jeu de morpion dans le navigateur",
+   "task": "webdev"
+  },
+  {
+   "prompt": "explique-moi les promesses en javascript",
+   "task": "general",
+   "also": "coding"
+  },
+  {
+   "prompt": "set up eslint and prettier for the repo",
+   "task": "coding"
+  },
+  {
+   "prompt": "convert the monthly report spreadsheet into charts",
+   "task": "data"
+  }
+ ]
+}

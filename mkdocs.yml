@@ -1,0 +1,52 @@
+# Docs site (plan 20): built by .github/workflows/docs.yml, published on GitHub Pages once the repo is public.
+# Local preview: pip install mkdocs-material && python scripts/build_docs.py && mkdocs serve
+site_name: FreeCode
+site_description: A free AI coding agent for your terminal - the best free models, at $0.
+repo_url: https://github.com/hazemazizi/freecode-agent
+repo_name: hazemazizi/freecode-agent
+edit_uri: ""
+docs_dir: docs
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: cyan
+      toggle: {icon: material/brightness-4, name: Light mode}
+    - scheme: default
+      primary: cyan
+      toggle: {icon: material/brightness-7, name: Dark mode}
+  features: [navigation.sections, content.code.copy, search.highlight]
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Home: index.md
+  - Guide:
+      - Overview: guide/index.md
+      - Getting started: guide/getting-started.md
+      - Commands reference: guide/commands.md
+      - How a turn works: guide/agent-loop.md
+      - Tools: guide/tools.md
+      - Models and providers: guide/models-and-providers.md
+      - Task routing and the scout: guide/routing-and-scout.md
+      - Safety: guide/safety.md
+      - Memory, skills and project knowledge: guide/memory-and-skills.md
+      - Checking and teamwork: guide/checking-and-teamwork.md
+      - Integrations: guide/integrations.md
+      - Configuration reference: guide/configuration.md
+      - Architecture: guide/architecture.md
+  - GitHub Action: github-action.md
+  - Make it improve itself: HOW-TO-SELF-IMPROVE.md
+  - Self-improvement loop (reference): self-improve.md
+  - Model scout and routing: design/scout-and-routing.md
+  - Roadmap: ROADMAP.md
+  - Changelog: changelog.md
+# internal notes stay in the repository, not on the site
+exclude_docs: |
+  plans/

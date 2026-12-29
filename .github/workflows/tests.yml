@@ -1,0 +1,86 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.14"]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -r requirements.txt
+      - run: python tests/test_tools.py
+      - run: python tests/test_routing.py
+      - run: python tests/test_routing_bench.py
+      - run: python tests/test_smart_routing.py
+      - run: python tests/test_savings.py
+      - run: python tests/test_quota.py
+      - run: python tests/test_modelstats.py
+      - run: python tests/test_lessons.py
+      - run: python tests/test_evals.py
+      - run: python tests/test_ghaction.py
+      - run: python tests/test_update.py
+      - run: python tests/test_selfimprove.py
+      - run: python tests/test_events.py
+      - run: python tests/test_serve.py
+      - run: python tests/test_fixes.py
+      - run: python tests/test_secrets.py
+      - run: python tests/test_checkpoints.py
+      - run: python tests/test_team.py
+      - run: python tests/test_skills.py
+      - run: python tests/test_github.py
+      - run: python tests/test_packaging.py
+      - run: python tests/test_e2e.py
+  package:
+    # plan 19: the wheel installs and runs (fresh venv, `freecode --version`, `freecode -p` against a fake LLM)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install build
+      - run: python -m build
+      - run: python scripts/smoke_test.py dist
+  vscode-extension:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: vscode-extension
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vscode-extension/package-lock.json
+      - run: npm ci
+      - run: npm test
+        timeout-minutes: 5  # it hung once on each OS; fail fast instead of blocking for hours
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: freecode-vsix
+          path: vscode-extension/*.vsix
+          if-no-files-found: error

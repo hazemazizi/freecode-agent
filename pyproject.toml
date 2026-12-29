@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "freecode-agent"
+dynamic = ["version"]
+description = "A free AI coding agent for your terminal: Claude-Code-style agent loop on free LLM APIs (NVIDIA NIM, Gemini, OpenRouter :free, Z.ai, Groq, Ollama)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "hazem"}]
+keywords = ["ai-agent", "coding-agent", "llm", "free", "cli", "terminal"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development",
+]
+dependencies = ["rich>=13.7", "prompt_toolkit>=3.0.43"]
+
+[project.urls]
+Homepage = "https://github.com/hazemazizi/freecode-agent"
+Changelog = "https://github.com/hazemazizi/freecode-agent/blob/main/CHANGELOG.md"
+Issues = "https://github.com/hazemazizi/freecode-agent/issues"
+
+[project.scripts]
+freecode = "freecode.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["freecode*"]
+
+[tool.setuptools.package-data]
+freecode = ["data/*.json", "data/*.png", "prompt_variants/*.json", "skills/*/*", "skills/*/**/*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "freecode.__version__"}

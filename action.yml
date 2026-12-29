@@ -1,0 +1,131 @@
+name: FreeCode
+description: Free AI coding agent - turns a labelled issue or a /freecode comment into a pull request, or reviews a pull request, using free LLM APIs.
+author: hazemazizi
+branding:
+  icon: code
+  color: green
+
+# Provider keys come from repository secrets passed as env by the calling workflow
+# (NVIDIA_API_KEY, GEMINI_API_KEY, ...). See docs/github-action.md.
+inputs:
+  task:
+    description: "What to do (default: the issue title + body, or the text after /freecode)"
+    required: false
+    default: ""
+  mode:
+    description: "fix (open a pull request) or review (comment on a pull request); comments on a pull request always review"
+    required: false
+    default: "fix"
+  max_steps:
+    description: "Stop after this many model calls"
+    required: false
+    default: "40"
+  model:
+    description: "Model, e.g. nvidia:moonshotai/kimi-k3 (auto = best free model)"
+    required: false
+    default: "auto"
+  github_token:
+    description: "Token used to push the branch and open the pull request / post the review"
+    required: false
+    default: ${{ github.token }}
+outputs:
+  pr_url:
+    description: "Pull request opened by fix mode (empty if none)"
+    value: ${{ steps.fix.outputs.pr_url }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.12"
+    - name: Install FreeCode
+      shell: bash
+      run: pip install --quiet -r "$GITHUB_ACTION_PATH/requirements.txt"
+    - name: Read the event
+      id: prep
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/src
+        FREECODE_MODE: ${{ inputs.mode }}
+        FREECODE_TASK: ${{ inputs.task }}
+      run: python -m freecode.ghaction prepare
+    - name: Settings for CI
+      if: steps.prep.outputs.run == 'true'
+      shell: bash
+      run: |
+        # a fresh FreeCode home outside the repository: no scout, no web tools, no start-up health check
+        echo "FREECODE_HOME=$RUNNER_TEMP/freecode-home" >> "$GITHUB_ENV"
+        mkdir -p "$RUNNER_TEMP/freecode-home"
+        echo '{"scout": false, "web_tools": false, "health_check": false}' \
+          > "$RUNNER_TEMP/freecode-home/config.json"
+    - name: Fix (open a pull request)
+      id: fix
+      if: steps.prep.outputs.run == 'true' && steps.prep.outputs.mode == 'fix'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github_token }}
+        PYTHONPATH: ${{ github.action_path }}/src
+        PYTHONUTF8: "1"
+        MAX_STEPS: ${{ inputs.max_steps }}
+        MODEL: ${{ inputs.model }}
+        BRANCH: ${{ steps.prep.outputs.branch }}
+        NUMBER: ${{ steps.prep.outputs.number }}
+        PROMPT_FILE: ${{ steps.prep.outputs.prompt_file }}
+      run: |
+        set -euo pipefail
+        base=$(git rev-parse --abbrev-ref HEAD)
+        git checkout -B "$BRANCH"
+        args=(-p --yolo --cwd "$GITHUB_WORKSPACE" --max-steps "$MAX_STEPS" --answer-file "$RUNNER_TEMP/answer.md")
+        [ -n "$MODEL" ] && [ "$MODEL" != "auto" ] && args+=(-m "$MODEL")
+        status=0
+        python "$GITHUB_ACTION_PATH/run_freecode.py" "${args[@]}" < "$PROMPT_FILE" || status=$?
+        # never ship workflow changes made by the model (GITHUB_TOKEN may not push them anyway)
+        git checkout HEAD -- .github 2>/dev/null || true
+        git clean -fdq -- .github 2>/dev/null || true
+        if [ -z "$(git status --porcelain)" ]; then
+          echo "FreeCode made no changes (exit code $status)."
+          if [ -n "$NUMBER" ]; then
+            { echo "FreeCode ran but made no changes."; echo; cat "$RUNNER_TEMP/answer.md" 2>/dev/null || true; } \
+              > "$RUNNER_TEMP/comment.md"
+            gh issue comment "$NUMBER" --body-file "$RUNNER_TEMP/comment.md"
+          fi
+          exit "$status"
+        fi
+        git config user.name "freecode[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add -A
+        title="FreeCode: $( [ -n "$NUMBER" ] && gh issue view "$NUMBER" --json title -q .title || echo "changes from run $GITHUB_RUN_ID")"
+        git commit --quiet -m "$title" -m "${NUMBER:+Closes #$NUMBER}"
+        git push --force origin "$BRANCH"
+        python -m freecode.ghaction pr-body "$RUNNER_TEMP/answer.md" "$RUNNER_TEMP/pr.md" "$NUMBER"
+        url=$(gh pr list --head "$BRANCH" --state open --json url -q '.[0].url')
+        if [ -n "$url" ]; then
+          gh pr edit "$url" --body-file "$RUNNER_TEMP/pr.md"
+        else
+          url=$(gh pr create --base "$base" --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/pr.md")
+        fi
+        echo "pr_url=$url" >> "$GITHUB_OUTPUT"
+        echo "Pull request: $url"
+    - name: Review (comment on the pull request)
+      if: steps.prep.outputs.run == 'true' && steps.prep.outputs.mode == 'review'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github_token }}
+        PYTHONPATH: ${{ github.action_path }}/src
+        PYTHONUTF8: "1"
+        MAX_STEPS: ${{ inputs.max_steps }}
+        MODEL: ${{ inputs.model }}
+        NUMBER: ${{ steps.prep.outputs.number }}
+        PROMPT_FILE: ${{ steps.prep.outputs.prompt_file }}
+      run: |
+        set -euo pipefail
+        gh pr checkout "$NUMBER"
+        gh pr diff "$NUMBER" > "$RUNNER_TEMP/freecode-pr.diff"
+        args=(-p --mode plan --cwd "$GITHUB_WORKSPACE" --max-steps "$MAX_STEPS" --answer-file "$RUNNER_TEMP/answer.md")
+        [ -n "$MODEL" ] && [ "$MODEL" != "auto" ] && args+=(-m "$MODEL")
+        status=0
+        python "$GITHUB_ACTION_PATH/run_freecode.py" "${args[@]}" < "$PROMPT_FILE" || status=$?
+        python -m freecode.ghaction review-body "$RUNNER_TEMP/answer.md" "$RUNNER_TEMP/review.md"
+        gh pr review "$NUMBER" --comment --body-file "$RUNNER_TEMP/review.md"
+        exit "$status"

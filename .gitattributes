@@ -1,0 +1,8 @@
+# Consistent line endings: LF in the repository, CRLF on disk for Windows scripts
+* text=auto
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.ico binary
+*.png binary
+*.jpg binary

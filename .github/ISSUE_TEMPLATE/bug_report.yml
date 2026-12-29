@@ -1,0 +1,41 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead? Paste error messages as text.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. freecode in an empty folder\n2. > make a todo app\n3. ..."
+  - type: input
+    id: version
+    attributes:
+      label: FreeCode version
+      description: "`freecode --version`"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options: [Windows 11, Windows 10, macOS, Linux, WSL, other]
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model / provider (if relevant)
+      placeholder: "nvidia:moonshotai/kimi-k3"
+  - type: textarea
+    id: report
+    attributes:
+      label: "`freecode report` output (optional)"
+      description: It lists recent failures without prompts or code. Never paste API keys.
+      render: text

@@ -1,0 +1,4 @@
+{
+  "_comment": "Per-model tweaks (plan 13): {\"provider:model-id\" or \"model-id\": {\"text_tools\": true, \"temperature\": 0.2, \"variant\": \"strict-edits\"}}. Proposed by `freecode tune --model ... --propose` in a pull request; your own `model_overrides` setting wins.",
+  "models": {}
+}

@@ -1,0 +1,199 @@
+name: release
+# Plan 19: build, smoke-test and (only when switched on) publish a FreeCode release.
+#   tag `vX.Y.Z` pushed, or Actions -> release -> Run workflow
+# It is a DRY RUN until the maintainer switches publishing on: everything is built and tested, nothing is published.
+#   - manual run: tick "publish"
+#   - tags: set the repository variable RELEASE_PUBLISH = true (Settings -> Secrets and variables -> Variables)
+# Publishing: PyPI with Trusted Publishing (no token; link the PyPI project `freecode-agent` to this repository and
+# the `pypi` environment once), a GitHub Release (CHANGELOG section + wheel, sdist, .vsix, Windows zip), and the
+# VS Code extension on Open VSX / the VS Code Marketplace when the OVSX_PAT / VSCE_PAT secrets exist.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "publish to PyPI, GitHub Releases and the VS Code marketplaces (off = dry run)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
+          VAR_PUBLISH: ${{ vars.RELEASE_PUBLISH }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          version=$(python3 -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('src/freecode/__init__.py').read()).group(1))")
+          if [ "$REF_TYPE" = "tag" ] && [ "${REF_NAME#v}" != "$version" ]; then
+            echo "::error::tag $REF_NAME does not match __version__ $version"; exit 1
+          fi
+          publish=false
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$INPUT_PUBLISH" = "true" ]; then publish=true; fi
+          if [ "$EVENT" = "push" ] && [ "$VAR_PUBLISH" = "true" ]; then publish=true; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "FreeCode $version - publish: $publish" >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/release_notes.py "$version" > /dev/null
+
+  tests:
+    needs: plan
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python tests/test_tools.py
+      - run: python tests/test_routing.py
+      - run: python tests/test_fixes.py
+      - run: python tests/test_packaging.py
+      - run: python tests/test_e2e.py
+
+  build:
+    needs: [plan, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install build
+      - run: python -m build
+      - name: Windows zip (the install.bat download)
+        run: git archive --format=zip --prefix="freecode-agent-${{ needs.plan.outputs.version }}/" -o "dist/freecode-agent-${{ needs.plan.outputs.version }}-windows.zip" HEAD
+      - run: python scripts/release_notes.py "${{ needs.plan.outputs.version }}" > dist/RELEASE_NOTES.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  vsix:
+    needs: plan
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vscode-extension
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: vscode-extension/package-lock.json
+      - run: npm ci
+      - run: npm test
+        timeout-minutes: 5
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: vscode-extension/*.vsix
+          if-no-files-found: error
+
+  smoke:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: python scripts/smoke_test.py dist
+
+  pypi:
+    needs: [plan, smoke, vsix]
+    if: needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: mkdir upload && cp dist/*.whl dist/*.tar.gz upload/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: upload/
+
+  github-release:
+    needs: [plan, smoke, vsix]
+    if: needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "FreeCode $VERSION" --notes-file dist/RELEASE_NOTES.md \
+            dist/*.whl dist/*.tar.gz dist/*.zip dist/*.vsix
+
+  vscode-marketplaces:
+    needs: [plan, smoke, vsix]
+    if: needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: vsix
+      - name: Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          if [ -z "$OVSX_PAT" ]; then echo "OVSX_PAT not set - skipping Open VSX" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          npx --yes ovsx publish vsix/*.vsix -p "$OVSX_PAT"
+      - name: VS Code Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          if [ -z "$VSCE_PAT" ]; then echo "VSCE_PAT not set - skipping the Marketplace" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          npx --yes @vscode/vsce publish --packagePath vsix/*.vsix -p "$VSCE_PAT"
+
+  dry-run-summary:
+    needs: [plan, smoke, vsix]
+    if: needs.plan.outputs.publish != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "### Dry run - nothing was published" >> "$GITHUB_STEP_SUMMARY"
+          echo "FreeCode ${{ needs.plan.outputs.version }}: wheel + sdist built and smoke-tested on Linux and Windows, .vsix built. Artifacts: dist, vsix." >> "$GITHUB_STEP_SUMMARY"

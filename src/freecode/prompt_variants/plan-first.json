@@ -1,0 +1,4 @@
+{
+  "description": "plan first: a short todo list before any change",
+  "prompt_append": "# Plan first\nBefore you change any file, explore the relevant code, then write a short plan with todo_write (2-6 items) and follow it, marking items done as you go. For a one-line change the plan can be a single item."
+}

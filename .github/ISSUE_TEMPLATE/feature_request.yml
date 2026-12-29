@@ -1,0 +1,21 @@
+name: Feature request
+description: An idea to make FreeCode better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How should it work? Remember FreeCode only uses free models and has no paid features.
+  - type: checkboxes
+    id: self
+    attributes:
+      label: Self-improvement
+      options:
+        - label: Small and clear enough for FreeCode to try itself (it gets the `self-improve` label)

@@ -1,0 +1,85 @@
+{
+  "name": "freecode",
+  "displayName": "FreeCode",
+  "description": "A coding agent on free LLM APIs, in the VS Code sidebar: streaming chat, permission buttons, diffs, /undo.",
+  "version": "2.3.0",
+  "publisher": "hazemazizi",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hazemazizi/freecode-agent.git",
+    "directory": "vscode-extension"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["AI", "Chat", "Programming Languages"],
+  "keywords": ["agent", "free", "llm", "coding assistant"],
+  "icon": "media/icon.png",
+  "main": "./out/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {"id": "freecode", "title": "FreeCode", "icon": "media/freecode.svg"}
+      ]
+    },
+    "views": {
+      "freecode": [
+        {"type": "webview", "id": "freecode.chat", "name": "Chat"}
+      ]
+    },
+    "commands": [
+      {"command": "freecode.focus", "title": "FreeCode: Open Chat"},
+      {"command": "freecode.restart", "title": "FreeCode: Restart Server", "icon": "$(debug-restart)"},
+      {"command": "freecode.stop", "title": "FreeCode: Stop the Running Turn", "icon": "$(debug-stop)"},
+      {"command": "freecode.undo", "title": "FreeCode: Undo the Last Turn's Edits", "icon": "$(discard)"},
+      {"command": "freecode.viewDiff", "title": "FreeCode: View the Last Turn's Changes", "icon": "$(diff)"},
+      {"command": "freecode.newChat", "title": "FreeCode: New Chat", "icon": "$(add)"},
+      {"command": "freecode.showLog", "title": "FreeCode: Show Server Log"}
+    ],
+    "menus": {
+      "view/title": [
+        {"command": "freecode.newChat", "when": "view == freecode.chat", "group": "navigation@1"},
+        {"command": "freecode.viewDiff", "when": "view == freecode.chat", "group": "navigation@2"},
+        {"command": "freecode.undo", "when": "view == freecode.chat", "group": "navigation@3"},
+        {"command": "freecode.restart", "when": "view == freecode.chat", "group": "navigation@4"}
+      ]
+    },
+    "configuration": {
+      "title": "FreeCode",
+      "properties": {
+        "freecode.path": {
+          "type": "string",
+          "default": "freecode",
+          "markdownDescription": "The `freecode` command, or its full path (on Windows for example `C:\\\\Users\\\\you\\\\freecode-agent\\\\bin\\\\freecode.cmd`)."
+        },
+        "freecode.args": {
+          "type": "array",
+          "items": {"type": "string"},
+          "default": [],
+          "markdownDescription": "Extra arguments for `freecode serve --stdio`, for example `[\"--speed\"]` or `[\"--model\", \"kimi\"]`."
+        },
+        "freecode.mode": {
+          "type": "string",
+          "enum": ["", "default", "accept-edits", "plan", "yolo"],
+          "default": "",
+          "markdownDescription": "Permission mode (empty: the one in FreeCode's own config)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "test": "npm run compile && node --test out/test/protocol.test.js out/test/diffs.test.js",
+    "package": "vsce package --no-dependencies",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^3.9.2",
+    "typescript": "~5.9.3"
+  }
+}

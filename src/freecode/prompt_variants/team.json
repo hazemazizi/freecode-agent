@@ -1,0 +1,4 @@
+{
+  "description": "planner + worker on for every task (compare with the current config: freecode tune --variant team)",
+  "settings": {"planner_worker": "on"}
+}

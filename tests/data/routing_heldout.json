@@ -1,0 +1,272 @@
+{
+ "about": "Held-out prompts for the task classifier (plan 22, written 2026-10-14 before measuring): MEASURED ONLY, NEVER TUNED ON. Do not change keywords to fix a miss here; add a similar prompt to routing_cases.json instead and fix it there, so this number stays an honest estimate of accuracy on new prompts. task = the right answer; also = another acceptable answer for a mixed request.",
+ "cases": [
+  {
+   "prompt": "my flask route returns 500 when the form is empty",
+   "task": "coding"
+  },
+  {
+   "prompt": "why does this loop never terminate? while i < n: total += i",
+   "task": "coding"
+  },
+  {
+   "prompt": "add type hints to the parser module",
+   "task": "coding"
+  },
+  {
+   "prompt": "set up github actions to run pytest on every push",
+   "task": "coding"
+  },
+  {
+   "prompt": "the go service leaks goroutines under load",
+   "task": "coding"
+  },
+  {
+   "prompt": "write a bash one-liner that renames all .jpeg files to .jpg",
+   "task": "coding"
+  },
+  {
+   "prompt": "convert this callback code to async/await",
+   "task": "coding"
+  },
+  {
+   "prompt": "make the tests pass on windows, paths use backslashes there",
+   "task": "coding"
+  },
+  {
+   "prompt": "migrate the sqlite schema to postgres",
+   "task": "coding"
+  },
+  {
+   "prompt": "the rust borrow checker complains about a mutable reference in my struct",
+   "task": "coding"
+  },
+  {
+   "prompt": "cache the results of the weather lookup so we don't hit the rate limit",
+   "task": "coding"
+  },
+  {
+   "prompt": "pip says no matching distribution found for torch",
+   "task": "coding"
+  },
+  {
+   "prompt": "split this 900-line file into smaller modules",
+   "task": "coding"
+  },
+  {
+   "prompt": "add a --verbose flag to the tool",
+   "task": "coding"
+  },
+  {
+   "prompt": "corrige l'erreur KeyError dans le script d'import",
+   "task": "coding"
+  },
+  {
+   "prompt": "the login form looks broken on iphone",
+   "task": "webdev"
+  },
+  {
+   "prompt": "add a sticky table of contents to the docs page",
+   "task": "webdev",
+   "also": "writing"
+  },
+  {
+   "prompt": "make the cards fade in when you scroll down",
+   "task": "webdev"
+  },
+  {
+   "prompt": "build a single page app for booking tennis courts",
+   "task": "webdev",
+   "also": "coding"
+  },
+  {
+   "prompt": "the images on my portfolio load way too slowly",
+   "task": "webdev"
+  },
+  {
+   "prompt": "switch the site from bootstrap to tailwind",
+   "task": "webdev"
+  },
+  {
+   "prompt": "put a contact form at the bottom of the page",
+   "task": "webdev"
+  },
+  {
+   "prompt": "the svg logo is blurry in safari",
+   "task": "webdev"
+  },
+  {
+   "prompt": "crée une page de réservation pour mon restaurant",
+   "task": "webdev"
+  },
+  {
+   "prompt": "make the checkout page accessible for screen readers",
+   "task": "webdev"
+  },
+  {
+   "prompt": "add a light/dark toggle in the top right corner",
+   "task": "webdev"
+  },
+  {
+   "prompt": "the grid breaks into one column too early",
+   "task": "webdev"
+  },
+  {
+   "prompt": "write the about section for my startup's pitch deck",
+   "task": "writing"
+  },
+  {
+   "prompt": "turn these bullet points into a friendly email to the team",
+   "task": "writing"
+  },
+  {
+   "prompt": "help me answer a recruiter who asked about my salary expectations",
+   "task": "writing"
+  },
+  {
+   "prompt": "draft a privacy policy for a small mobile game",
+   "task": "writing"
+  },
+  {
+   "prompt": "make this paragraph sound less robotic",
+   "task": "writing"
+  },
+  {
+   "prompt": "write a short product description for handmade candles",
+   "task": "writing"
+  },
+  {
+   "prompt": "rédige un mail pour annuler mon abonnement",
+   "task": "writing"
+  },
+  {
+   "prompt": "give me three titles for a talk about burnout",
+   "task": "writing"
+  },
+  {
+   "prompt": "write a contributing guide for the repo",
+   "task": "writing"
+  },
+  {
+   "prompt": "summarize this meeting transcript in five bullets",
+   "task": "writing"
+  },
+  {
+   "prompt": "write a thank-you note to my thesis supervisor",
+   "task": "writing"
+  },
+  {
+   "prompt": "fix the grammar in my motivation letter",
+   "task": "writing"
+  },
+  {
+   "prompt": "what is the expected value of rolling two dice and taking the max?",
+   "task": "math"
+  },
+  {
+   "prompt": "a train leaves at 3pm going 80 km/h, when does it reach a city 200 km away?",
+   "task": "math"
+  },
+  {
+   "prompt": "show that the sum of two odd numbers is even",
+   "task": "math"
+  },
+  {
+   "prompt": "how much will 5000 grow to at 4% compound interest over 10 years?",
+   "task": "math"
+  },
+  {
+   "prompt": "find the minimum of x^2 - 6x + 11",
+   "task": "math"
+  },
+  {
+   "prompt": "is 221 a prime?",
+   "task": "math"
+  },
+  {
+   "prompt": "calcule l'aire d'un cercle de rayon 7",
+   "task": "math"
+  },
+  {
+   "prompt": "what's the chance of getting at least one six in four rolls?",
+   "task": "math"
+  },
+  {
+   "prompt": "simplify (a+b)^2 - (a-b)^2",
+   "task": "math"
+  },
+  {
+   "prompt": "which product had the most returns last quarter? the export is in returns.csv",
+   "task": "data"
+  },
+  {
+   "prompt": "clean the duplicate rows out of customers.xlsx",
+   "task": "data"
+  },
+  {
+   "prompt": "make a bar chart of signups per country",
+   "task": "data"
+  },
+  {
+   "prompt": "load the log file and count requests per hour",
+   "task": "data",
+   "also": "coding"
+  },
+  {
+   "prompt": "find correlations between ad spend and revenue in this sheet",
+   "task": "data"
+  },
+  {
+   "prompt": "analyse les résultats du sondage dans sondage.csv",
+   "task": "data"
+  },
+  {
+   "prompt": "compare monthly expenses between 2024 and 2025 from my bank export",
+   "task": "data"
+  },
+  {
+   "prompt": "fill the missing values in the temperature column",
+   "task": "data"
+  },
+  {
+   "prompt": "what's the difference between a process and a thread?",
+   "task": "general"
+  },
+  {
+   "prompt": "how does https keep my password safe?",
+   "task": "general"
+  },
+  {
+   "prompt": "which laptop is better for programming, a macbook air or a thinkpad?",
+   "task": "general"
+  },
+  {
+   "prompt": "explain what kubernetes is to a beginner",
+   "task": "general"
+  },
+  {
+   "prompt": "is it worth learning rust in 2026?",
+   "task": "general"
+  },
+  {
+   "prompt": "what does a product manager actually do?",
+   "task": "general"
+  },
+  {
+   "prompt": "pourquoi le ciel est bleu ?",
+   "task": "general"
+  },
+  {
+   "prompt": "how do vaccines train the immune system?",
+   "task": "general"
+  },
+  {
+   "prompt": "recommend a good book about habits",
+   "task": "general"
+  },
+  {
+   "prompt": "what are the pros and cons of remote work?",
+   "task": "general"
+  }
+ ]
+}

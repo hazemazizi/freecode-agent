@@ -1,0 +1,4 @@
+{
+  "description": "stricter edit rules: read first, copy old_string exactly, re-read after editing",
+  "prompt_append": "# Edit rules (strict)\n- Always read_file a file in this turn before you edit it, and copy old_string exactly from what you read (same spaces and indentation).\n- Prefer several small edit_file calls over one big one; never rewrite a whole existing file with write_file unless asked.\n- After editing, re-read the changed part or run the code to confirm the edit landed as intended."
+}

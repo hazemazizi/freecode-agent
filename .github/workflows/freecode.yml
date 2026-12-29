@@ -1,0 +1,47 @@
+name: freecode
+# FreeCode as a GitHub Action on its own repo (docs/github-action.md):
+#   label an issue `freecode`, or comment `/freecode <task>` on an issue -> a pull request with the fix
+# Comments on pull requests are ignored on purpose: this repo runs the action from its own checkout (`uses: ./`), so
+# reviewing a pull request would run that pull request's code with the repository secrets.
+# Only owners, members and collaborators can trigger it. Keys: repository secrets (Settings -> Secrets and
+# variables -> Actions). Never runs on push or pull_request, so ordinary CI spends no free quota.
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "what FreeCode should do (opens a pull request)"
+        required: true
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency:
+  group: freecode-${{ github.event.issue.number || github.run_id }}
+jobs:
+  freecode:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issues' && github.event.label.name == 'freecode' &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)) ||
+      (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+       startsWith(github.event.comment.body, '/freecode') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./
+        with:
+          task: ${{ inputs.task }}

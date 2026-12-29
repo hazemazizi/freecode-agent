@@ -1,0 +1,4 @@
+{
+  "description": "text tool protocol (<tool_call> blocks) instead of native function calling",
+  "text_tools": true
+}

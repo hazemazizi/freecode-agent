@@ -26,6 +26,11 @@ MULTI_WORD_CMDS = {"npm", "npx", "pnpm", "yarn", "bun", "git", "python", "python
                    "cargo", "go", "dotnet", "uv", "poetry", "deno", "docker", "make", "mvn", "gradle", "php",
                    "composer", "flutter", "dart", "rustup", "conda"}
 
+# "always allow" works per simple command: split where the shell starts a new one (newline and `&` included)
+CMD_SPLIT_RE = re.compile(r"&&|\|\||[;|&\r\n]")
+# substitutions, redirections, groups and NAME=value prefixes can hide another command: never remembered
+CMD_COMPLEX_RE = re.compile(r"[`<>(){}]|(?:^|[;|&\r\n])\s*\w+=")
+
 # providers whose servers accept (and whose chat templates use) reasoning_content in assistant history
 REASONING_PASSBACK_PROVIDERS = {"nvidia"}
 
@@ -494,11 +499,16 @@ class Agent:
             return f"{first} {words[1].lower()}"
         return first
 
+    def _prefixes(self, cmd: str) -> List[str]:
+        """The prefix of every part of a command; empty when it is too complex to remember safely."""
+        cmd = re.sub(r"\d?>&\d(?=[\s;|&]|$)", " ", cmd)  # 2>&1 is harmless
+        if CMD_COMPLEX_RE.search(cmd):
+            return []
+        return sorted({self.command_prefix(p) for p in CMD_SPLIT_RE.split(cmd) if p.strip()})
+
     def _prefix_allowed(self, cmd: str) -> bool:
-        pieces = [p.strip() for p in re.split(r"&&|\|\||;|\|", cmd) if p.strip()]
-        if not pieces:
-            return False
-        return all(self.command_prefix(p) in self.allowed_prefixes for p in pieces)
+        prefixes = self._prefixes(cmd)
+        return bool(prefixes) and all(p in self.allowed_prefixes for p in prefixes)
 
     def check_permission(self, tool: Any, args: Dict[str, Any]) -> Tuple[bool, str]:
         cat = tool.category
@@ -512,14 +522,13 @@ class Agent:
             dangerous = is_dangerous(cmd)
             if not dangerous and (self.mode == "yolo" or self.allow_all_shell or self._prefix_allowed(cmd)):
                 return True, ""
-            prefixes = sorted({self.command_prefix(p) for p in re.split(r"&&|\|\||;|\|", cmd) if p.strip()})
-            label = "always allow " + ", ".join(f"'{p}'" for p in prefixes[:4]) + " commands this session"
+            prefixes = self._prefixes(cmd)
+            label = ("always allow " + ", ".join(f"'{p}'" for p in prefixes) + " commands this session"
+                     if prefixes else "yes, just this once (too complex to always allow)")
             decision, fb = self.ui.ask_permission("shell", tool.title(args), tool.preview(args, self.ctx),
                                                   dangerous=dangerous, always_label=label)
             if decision == "always":
-                for p in re.split(r"&&|\|\||;|\|", cmd):
-                    if p.strip():
-                        self.allowed_prefixes.add(self.command_prefix(p))
+                self.allowed_prefixes.update(prefixes)
             if decision in ("yes", "always"):
                 return True, ""
             return False, fb

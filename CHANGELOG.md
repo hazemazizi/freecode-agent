@@ -21,6 +21,10 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com); versions 
 
 ## [Unreleased]
 
+### Security
+- "Always allow" for shell commands can no longer be bypassed: every line and `&` part is checked, and commands with
+  substitutions, redirections, groups or `NAME=value` prefixes always ask again (`tests/test_fixes.py`).
+
 ### Added
 - Full documentation in `docs/guide/` (12 pages, also on the docs site under *Guide*): getting started, commands
   reference, how a turn works, tools, models and providers, task routing and the scout, safety, memory and

